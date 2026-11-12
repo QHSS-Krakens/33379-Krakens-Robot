@@ -47,6 +47,7 @@ public class krakens_io extends OpMode {
             frontLeftServo.setPower(0);
             intakeMotor.setPower(0);
         }
+
             /*
             if (gamepad1.left_trigger > 0.5) {
                 flyWheel.setPower(0.9);
@@ -67,7 +68,7 @@ public class krakens_io extends OpMode {
                 elapse.reset();
                 timerOn = true;
             }
-            flyWheel.setPower(0.7);
+            flyWheel.setPower(0.45);
             if (secondsTime > 1.5) {
                 spindexer.setPower(-1);
             }

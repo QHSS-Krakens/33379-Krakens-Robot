@@ -20,12 +20,10 @@ public class gm0code extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         //Coordinates
         /*
-        int Xhiveposition
-        int YHiveposition
-        int ZHiveposition
+
         
          */
-
+        int position = 0;
         krakens_io krf = new krakens_io();
 
         // Declare our motors
@@ -59,7 +57,13 @@ public class gm0code extends LinearOpMode {
         backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //Encoder init
-
+        /*
+        frontLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        frontRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        backLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        backRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        
+         */
 
         // Retrieve the IMU from the hardware map
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -112,7 +116,10 @@ public class gm0code extends LinearOpMode {
 
             //krf.loop();
 
-
+            int currentPositionFL = frontLeftMotor.getCurrentPosition();
+            int currentPositionFR = frontRightMotor.getCurrentPosition();
+            int currentPositionBL = backLeftMotor.getCurrentPosition();
+            int currentPositionBR = backRightMotor.getCurrentPosition();
             //intake
             if (gamepad1.right_trigger > 0.5) {
                 // spindexer.setPower(-1);
@@ -168,6 +175,9 @@ public class gm0code extends LinearOpMode {
                 flyWheel.setPower(0);
                 spindexer.setPower(0);
             }
+            telemetry.addData("front Right", currentPositionFR);
+
+            telemetry.update();
         }
     }
 }
