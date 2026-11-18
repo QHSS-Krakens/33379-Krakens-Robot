@@ -24,6 +24,16 @@ public class gm0code extends LinearOpMode {
         
          */
         int position = 0;
+        int inchBorder = 36;
+        int tickBorder = inchesToTicks(inchBorder);
+        double baseVoltage = 0.7;
+        int baseTicks = 300;
+        double incrementalVoltage = 0.02;
+        int offsetFL = 0;
+        int offsetFR = 0;
+        int offsetBL = 0;
+        int offsetBR = 0;
+
         krakens_io krf = new krakens_io();
 
         // Declare our motors
@@ -31,7 +41,7 @@ public class gm0code extends LinearOpMode {
 
         ElapsedTime elapse = new ElapsedTime();
 
-        double secondsTime;
+        double secondsTime = 0;
         boolean timerOn = false;
         DcMotor frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
         DcMotor backLeftMotor = hardwareMap.dcMotor.get("backLeft");
@@ -57,13 +67,10 @@ public class gm0code extends LinearOpMode {
         backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         //Encoder init
-        /*
-        frontLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        frontRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        backLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        backRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+
         
-         */
+
 
         // Retrieve the IMU from the hardware map
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -120,7 +127,18 @@ public class gm0code extends LinearOpMode {
             int currentPositionFR = frontRightMotor.getCurrentPosition();
             int currentPositionBL = backLeftMotor.getCurrentPosition();
             int currentPositionBR = backRightMotor.getCurrentPosition();
+
+            int currentPositionAverage = (currentPositionBL + currentPositionFR + currentPositionBR + currentPositionFL) / 4;
             //intake
+            if (gamepad1.circle) {
+
+                offsetFL = frontLeftMotor.getCurrentPosition();
+                offsetFR = frontRightMotor.getCurrentPosition();
+                offsetBL= backLeftMotor.getCurrentPosition();
+                offsetBR = backRightMotor.getCurrentPosition();
+
+
+            }
             if (gamepad1.right_trigger > 0.5) {
                 // spindexer.setPower(-1);
                 frontRightServo.setPower(-1);
@@ -144,40 +162,70 @@ public class gm0code extends LinearOpMode {
                 frontLeftServo.setPower(0);
                 intakeMotor.setPower(0);
             }
+            int negativeBorder = tickBorder * -1;
 
-            /*
-            if (gamepad1.left_trigger > 0.5) {
-                flyWheel.setPower(0.9);
-                elapse.reset();
-                elapse.startTime();
-                double seconds = elapse.seconds();
-                if(seconds > 0.5){
-                    spindexer.setPower(-1);
-                }
-
-            }
-
-             */
-            //launch
             secondsTime = elapse.seconds();
             if (gamepad1.left_trigger > 0.5) {
                 if(!timerOn){
                     elapse.reset();
                     timerOn = true;
                 }
-                flyWheel.setPower(0.45);
-                if (secondsTime > 1.5) {
-                    spindexer.setPower(-1);
+                if (currentPositionAverage < negativeBorder){
+                    flyWheel.setPower(0.45);
+                    if (secondsTime > 1.5) {
+                        spindexer.setPower(-1);
+                    }
                 }
+                /*
+                else{
+                    //int stage =
+                }
+                
+                 */
+
             }
             else{
                 timerOn = false;
                 flyWheel.setPower(0);
                 spindexer.setPower(0);
+                elapse.reset();
             }
-            telemetry.addData("front Right", currentPositionFR);
+
+            //Bordering
+            int posFL = currentPositionFL - offsetFL;
+            int posFR = currentPositionFR - offsetFR;
+            int posBL = currentPositionBL - offsetBL;
+            int posBR = currentPositionBR - offsetBR;
+
+
+            telemetry.addData("front Right", posFR);
+            telemetry.addData("back Right", posBR);
+            telemetry.addData("front Left", posFL);
+            telemetry.addData("back Left", posBL);
+            telemetry.addData("flywheel", currentPositionAverage);
 
             telemetry.update();
         }
+
+
+
+
+
     }
+
+    public static int inchesToTicks(double inches) {
+        double circumference = Math.PI * 4.09;
+        double TPR = 537.7;
+        double rotations = inches / circumference;
+        int ticks = (int) (rotations * TPR);
+        return ticks;
+//ticks per rotation = 537.7
+//Diameter = 4.09 inches
+// circumference = ~12.849
+// write conversion code
+
+    }
+
+    //~/Library/Android/sdk/platform-tools/adb connect 192.168.43.1:5555
+
 }

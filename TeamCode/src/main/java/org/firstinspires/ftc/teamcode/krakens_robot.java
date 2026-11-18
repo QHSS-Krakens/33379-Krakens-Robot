@@ -156,4 +156,6 @@ public class krakens_robot extends LinearOpMode {
         backLeftMotor.setPower(0);
         backRightMotor.setPower(0);
     }
+
+
 }
