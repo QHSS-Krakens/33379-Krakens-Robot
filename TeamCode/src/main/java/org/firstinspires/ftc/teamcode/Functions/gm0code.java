@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.concurrent.TimeUnit;
 
@@ -34,7 +35,7 @@ public class gm0code extends LinearOpMode {
         int offsetBL = 0;
         int offsetBR = 0;
 
-        krakens_io krf = new krakens_io();
+       // krakens_io krf = new krakens_io();
 
         // Declare our motors
         // Make sure your ID's match your configuration
@@ -48,11 +49,11 @@ public class gm0code extends LinearOpMode {
         DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
         DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
 
-        DcMotor intakeMotor = hardwareMap.dcMotor.get("intake");
+        DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
         DcMotor flyWheel = hardwareMap.dcMotor.get("Shooter");
-        CRServo spindexer = hardwareMap.get(CRServo.class, "spindexer");
-        CRServo frontRightServo = hardwareMap.get(CRServo.class, "frontRightServo");
-        CRServo frontLeftServo = hardwareMap.get(CRServo.class, "frontLeftServo");
+        //CRServo spindexer = hardwareMap.get(CRServo.class, "spindexer");
+        CRServo turretServo1 = hardwareMap.get(CRServo.class, "turretServo1");
+        CRServo turretServo2 = hardwareMap.get(CRServo.class, "turretServo2");
         // Reverse the right side motors. This may be wrong for your setup.
         // If your robot moves backwards when commanded to go forwards,
         // reverse the left side instead.
@@ -130,6 +131,7 @@ public class gm0code extends LinearOpMode {
 
             int currentPositionAverage = (currentPositionBL + currentPositionFR + currentPositionBR + currentPositionFL) / 4;
             //intake
+            /*
             if (gamepad1.circle) {
 
                 offsetFL = frontLeftMotor.getCurrentPosition();
@@ -139,27 +141,43 @@ public class gm0code extends LinearOpMode {
 
 
             }
+
+             */
+
+            if(gamepad1.circle){
+                turretServo1.setPower(0.5);
+                turretServo2.setPower(0.5);
+                flyWheel.setPower(1.0);
+            }
+
             if (gamepad1.right_trigger > 0.5) {
                 // spindexer.setPower(-1);
-                frontRightServo.setPower(-1);
-                frontLeftServo.setPower(1);
+                //frontRightServo.setPower(-1);
+               // frontLeftServo.setPower(1);
                 intakeMotor.setPower(1);
             }
             else {
+                /*
                 frontRightServo.setPower(0);
                 frontLeftServo.setPower(0);
+                */
                 intakeMotor.setPower(0);
             }
             //outtake
             if (gamepad1.right_bumper) {
                 // spindexer.setPower(-1);
+                /*
                 frontRightServo.setPower(1);
                 frontLeftServo.setPower(-1);
+                */
                 intakeMotor.setPower(-1);
             }
             else {
+                /*
                 frontRightServo.setPower(0);
                 frontLeftServo.setPower(0);
+
+                 */
                 intakeMotor.setPower(0);
             }
             int negativeBorder = tickBorder * -1;
@@ -171,9 +189,9 @@ public class gm0code extends LinearOpMode {
                     timerOn = true;
                 }
                 if (currentPositionAverage < negativeBorder){
-                    flyWheel.setPower(0.45);
+                   // flyWheel.setPower(0.45);
                     if (secondsTime > 1.5) {
-                        spindexer.setPower(-1);
+                        //spindexer.setPower(-1);
                     }
                 }
                 /*
@@ -186,8 +204,8 @@ public class gm0code extends LinearOpMode {
             }
             else{
                 timerOn = false;
-                flyWheel.setPower(0);
-                spindexer.setPower(0);
+                //flyWheel.setPower(0);
+                //spindexer.setPower(0);
                 elapse.reset();
             }
 
