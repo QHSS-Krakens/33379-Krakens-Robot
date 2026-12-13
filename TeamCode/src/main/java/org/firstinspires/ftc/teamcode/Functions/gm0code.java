@@ -52,8 +52,8 @@ public class gm0code extends LinearOpMode {
         DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
         DcMotor flyWheel = hardwareMap.dcMotor.get("Shooter");
         //CRServo spindexer = hardwareMap.get(CRServo.class, "spindexer");
-        CRServo turretServo1 = hardwareMap.get(CRServo.class, "turretServo1");
-        CRServo turretServo2 = hardwareMap.get(CRServo.class, "turretServo2");
+        Servo turretServo1 = hardwareMap.get(Servo.class, "turretServo1");
+        Servo turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
         // Reverse the right side motors. This may be wrong for your setup.
         // If your robot moves backwards when commanded to go forwards,
         // reverse the left side instead.
@@ -145,8 +145,8 @@ public class gm0code extends LinearOpMode {
              */
 
             if(gamepad1.circle){
-                turretServo1.setPower(0.5);
-                turretServo2.setPower(0.5);
+                turretServo1.setPosition(0.5);
+                turretServo2.setPosition(0.5);
                 flyWheel.setPower(1.0);
             }
 
