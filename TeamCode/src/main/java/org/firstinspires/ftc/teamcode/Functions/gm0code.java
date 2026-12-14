@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.Functions;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -7,6 +10,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -16,6 +22,9 @@ import java.util.concurrent.TimeUnit;
 
 @TeleOp(name = "ThirdCode")
 public class gm0code extends LinearOpMode {
+    GoBildaPinpointDriver pinpointC;
+    int xOffset = 10;
+    int yOffset = 10;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -24,16 +33,7 @@ public class gm0code extends LinearOpMode {
 
         
          */
-        int position = 0;
-        int inchBorder = 36;
-        int tickBorder = inchesToTicks(inchBorder);
-        double baseVoltage = 0.7;
-        int baseTicks = 300;
-        double incrementalVoltage = 0.02;
-        int offsetFL = 0;
-        int offsetFR = 0;
-        int offsetBL = 0;
-        int offsetBR = 0;
+
 
        // krakens_io krf = new krakens_io();
 
@@ -42,18 +42,18 @@ public class gm0code extends LinearOpMode {
 
         ElapsedTime elapse = new ElapsedTime();
 
-        double secondsTime = 0;
-        boolean timerOn = false;
+
         DcMotor frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
         DcMotor backLeftMotor = hardwareMap.dcMotor.get("backLeft");
         DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
         DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
-
-        DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
+        DcMotor intake = hardwareMap.dcMotor.get("Intake");
+        //DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
         DcMotor flyWheel = hardwareMap.dcMotor.get("Shooter");
+        DcMotor transfer = hardwareMap.dcMotor.get("transfer");
         //CRServo spindexer = hardwareMap.get(CRServo.class, "spindexer");
-        Servo turretServo1 = hardwareMap.get(Servo.class, "turretServo1");
-        Servo turretServo2 = hardwareMap.get(Servo.class, "turretServo2");
+        CRServo turretServo1 = hardwareMap.get(CRServo.class, "turretServo1");
+        CRServo turretServo2 = hardwareMap.get(CRServo.class, "turretServo2");
         // Reverse the right side motors. This may be wrong for your setup.
         // If your robot moves backwards when commanded to go forwards,
         // reverse the left side instead.
@@ -70,10 +70,20 @@ public class gm0code extends LinearOpMode {
         //Encoder init
 
 
-        
+        pinpointC = hardwareMap.get(GoBildaPinpointDriver.class, "pointer");
 
+
+        //Servo hood = hardwareMap.get(Servo.class, "hood");
+        pinpointC.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
+        //pinpoint
+        configurePinpoint();
+        int xOffset = 10;
+        int yOffset = 10;
+        System.out.println(inchesToTicks(141.5));
+        System.out.println(inchesToTicks(141.5));
 
         // Retrieve the IMU from the hardware map
+
         IMU imu = hardwareMap.get(IMU.class, "imu");
         // Adjust the orientation parameters to match your robot
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
@@ -123,13 +133,17 @@ public class gm0code extends LinearOpMode {
 
 
             //krf.loop();
-
+            /*
             int currentPositionFL = frontLeftMotor.getCurrentPosition();
             int currentPositionFR = frontRightMotor.getCurrentPosition();
             int currentPositionBL = backLeftMotor.getCurrentPosition();
             int currentPositionBR = backRightMotor.getCurrentPosition();
 
+
+
             int currentPositionAverage = (currentPositionBL + currentPositionFR + currentPositionBR + currentPositionFL) / 4;
+
+             */
             //intake
             /*
             if (gamepad1.circle) {
@@ -144,83 +158,44 @@ public class gm0code extends LinearOpMode {
 
              */
 
+            // |   this tests if modules work
+            // V
             if(gamepad1.circle){
-                turretServo1.setPosition(0.5);
-                turretServo2.setPosition(0.5);
-                flyWheel.setPower(1.0);
+                turretServo1.setPower(0.2);
+                turretServo2.setPower(0.2);
+                flyWheel.setPower(-0.67);
+                intake.setPower(1.0);
+                transfer.setPower(-1.0);
+
+                //hood.setPosition(-0.2);
             }
 
-            if (gamepad1.right_trigger > 0.5) {
-                // spindexer.setPower(-1);
-                //frontRightServo.setPower(-1);
-               // frontLeftServo.setPower(1);
-                intakeMotor.setPower(1);
-            }
-            else {
-                /*
-                frontRightServo.setPower(0);
-                frontLeftServo.setPower(0);
-                */
-                intakeMotor.setPower(0);
-            }
-            //outtake
-            if (gamepad1.right_bumper) {
-                // spindexer.setPower(-1);
-                /*
-                frontRightServo.setPower(1);
-                frontLeftServo.setPower(-1);
-                */
-                intakeMotor.setPower(-1);
-            }
-            else {
-                /*
-                frontRightServo.setPower(0);
-                frontLeftServo.setPower(0);
+            if(gamepad1.triangle){
+                //turretServo1.setPower(0.2);
+                //turretServo2.setPower(0.2);
+                flyWheel.setPower(-0.67);
+                intake.setPower(-1.0);
+                transfer.setPower(1.0);
 
-                 */
-                intakeMotor.setPower(0);
-            }
-            int negativeBorder = tickBorder * -1;
-
-            secondsTime = elapse.seconds();
-            if (gamepad1.left_trigger > 0.5) {
-                if(!timerOn){
-                    elapse.reset();
-                    timerOn = true;
-                }
-                if (currentPositionAverage < negativeBorder){
-                   // flyWheel.setPower(0.45);
-                    if (secondsTime > 1.5) {
-                        //spindexer.setPower(-1);
-                    }
-                }
-                /*
-                else{
-                    //int stage =
-                }
-                
-                 */
-
-            }
-            else{
-                timerOn = false;
-                //flyWheel.setPower(0);
-                //spindexer.setPower(0);
-                elapse.reset();
+                //hood.setPosition(-0.2);
             }
 
-            //Bordering
-            int posFL = currentPositionFL - offsetFL;
-            int posFR = currentPositionFR - offsetFR;
-            int posBL = currentPositionBL - offsetBL;
-            int posBR = currentPositionBR - offsetBR;
+            // This will reset the pinpoint
+            if(gamepad2.square){
+                pinpointC.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
+            }
+
+            //forward deadwheel
+            //strafe deadwheel
+            pinpointC.update();
+            Pose2D pose2d = pinpointC.getPosition();
 
 
-            telemetry.addData("front Right", posFR);
-            telemetry.addData("back Right", posBR);
-            telemetry.addData("front Left", posFL);
-            telemetry.addData("back Left", posBL);
-            telemetry.addData("flywheel", currentPositionAverage);
+            telemetry.addData("X position: ", pose2d.getX(DistanceUnit.INCH));
+            telemetry.addData("Y position: ", pose2d.getY(DistanceUnit.INCH));
+            telemetry.addData("Heading: ", pose2d.getHeading(AngleUnit.DEGREES));
+            telemetry.addData("X position pinpoint", pinpointC.getEncoderX());
+            telemetry.addData("Y position pinpoint", pinpointC.getEncoderY());
 
             telemetry.update();
         }
@@ -244,6 +219,22 @@ public class gm0code extends LinearOpMode {
 
     }
 
+    public static int ticksToInches(double ticks){
+        int inches = 0;
+        double circumference = Math.PI * 4.09;
+        double ticksPerRevolution = 537.7;
+        inches = (int) ((ticks / ticksPerRevolution) * circumference);
+        return inches;
+
+    }
+
     //~/Library/Android/sdk/platform-tools/adb connect 192.168.43.1:5555
+
+    public void configurePinpoint(){
+        pinpointC.setOffsets(xOffset, yOffset, DistanceUnit.MM);
+        pinpointC.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        pinpointC.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        pinpointC.resetPosAndIMU();
+    }
 
 }
