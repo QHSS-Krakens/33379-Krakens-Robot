@@ -15,14 +15,14 @@ public class BlueAutonomous extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-
+       // int desiredPosition = inchesToTicks(57.3);
         frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
          backLeftMotor = hardwareMap.dcMotor.get("backLeft");
          frontRightMotor = hardwareMap.dcMotor.get("frontRight");
          backRightMotor = hardwareMap.dcMotor.get("backRight");
          intake = hardwareMap.dcMotor.get("Intake");
-         intakeMotor = hardwareMap.dcMotor.get("Intake");
-         flyWheel = hardwareMap.dcMotor.get("Shooter");
+         //intakeMotor = hardwareMap.dcMotor.get("Intake");
+       //  flyWheel = hardwareMap.dcMotor.get("Shooter");
          transfer = hardwareMap.dcMotor.get("transfer");
        // CRServo turretServo1 = hardwareMap.get(CRServo.class, "turretServo1");
         //CRServo turretServo2 = hardwareMap.get(CRServo.class, "turretServo2");
@@ -54,19 +54,57 @@ public class BlueAutonomous extends LinearOpMode {
         if (isStopRequested()) return;
 
         while (opModeIsActive()) {
+            frontLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            frontRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+            //Running into corner, getting 4 balls
+            frontLeftMotor.setTargetPosition(inchesToTicks(57.3));
+            frontRightMotor.setTargetPosition(inchesToTicks(57.3));
+            backLeftMotor.setTargetPosition(inchesToTicks(57.3));
+            backRightMotor.setTargetPosition(inchesToTicks(57.3));
+          // 3. Switch to RUN_TO_POSITION
+          frontLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+          frontRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+          backLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+          backRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            double power = 0.5;
+            frontLeftMotor.setPower(power);
+            frontRightMotor.setPower(power);
+            backLeftMotor.setPower(power);
+            backRightMotor.setPower(power);
+            intake.setPower(-0.8);
+           // intakeMotor.setPower(-0.8);
+            transfer.setPower(-0.6);
+
+            //Coming out of the corner, while having 4 balls inside of the robot
+            frontLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            frontRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backLeftMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            backRightMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+            frontLeftMotor.setTargetPosition(inchesToTicks(57.3));
+            frontRightMotor.setTargetPosition(inchesToTicks(57.3));
+            backLeftMotor.setTargetPosition(inchesToTicks(57.3));
+            backRightMotor.setTargetPosition(inchesToTicks(57.3));
+
+            frontLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            frontRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backLeftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            backRightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+            frontLeftMotor.setPower(-power);
+            frontRightMotor.setPower(-power);
+            backLeftMotor.setPower(-power);
+            backRightMotor.setPower(-power);
+
+           //  flyWheel.setPower(-0.8);
 
         }
     }
 
-    public void openBlueHive(){
-        frontLeftMotor.setTargetPosition(inchesToTicks());
-        frontRightMotor.setTargetPosition();
-        backLeftMotor.setTargetPosition();
-        backRightMotor.setTargetPosition();
-
-        frontRightMotor.set
-    }
-
+//
     public static int inchesToTicks(double inches) {
         double circumference = Math.PI * 4.09;
         double TPR = 537.7;
