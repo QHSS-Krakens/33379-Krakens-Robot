@@ -22,25 +22,14 @@ import java.util.concurrent.TimeUnit;
 
 @TeleOp(name = "ThirdCode")
 public class gm0code extends LinearOpMode {
-    GoBildaPinpointDriver pinpointC;
+    //GoBildaPinpointDriver pinpointC;
     int xOffset = 10;
     int yOffset = 10;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        //Coordinates
-        /*
-
-        
-         */
-
-
-       // krakens_io krf = new krakens_io();
-
-        // Declare our motors
-        // Make sure your ID's match your configuration
-
         ElapsedTime elapse = new ElapsedTime();
+
 
 
         DcMotor frontLeftMotor = hardwareMap.dcMotor.get("frontLeft");
@@ -48,49 +37,37 @@ public class gm0code extends LinearOpMode {
         DcMotor frontRightMotor = hardwareMap.dcMotor.get("frontRight");
         DcMotor backRightMotor = hardwareMap.dcMotor.get("backRight");
         DcMotor intake = hardwareMap.dcMotor.get("Intake");
-        //DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
+        DcMotor intakeMotor = hardwareMap.dcMotor.get("Intake");
         DcMotor flyWheel = hardwareMap.dcMotor.get("Shooter");
         DcMotor transfer = hardwareMap.dcMotor.get("transfer");
-        //CRServo spindexer = hardwareMap.get(CRServo.class, "spindexer");
         CRServo turretServo1 = hardwareMap.get(CRServo.class, "turretServo1");
         CRServo turretServo2 = hardwareMap.get(CRServo.class, "turretServo2");
-        // Reverse the right side motors. This may be wrong for your setup.
-        // If your robot moves backwards when commanded to go forwards,
-        // reverse the left side instead.
-        // See the note about this earlier on this page.
+
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-        //breaking
         frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        //Encoder init
-
-
-        pinpointC = hardwareMap.get(GoBildaPinpointDriver.class, "pointer");
-
+       //pinpointC = hardwareMap.get(GoBildaPinpointDriver.class, "pointer");
 
         //Servo hood = hardwareMap.get(Servo.class, "hood");
-        pinpointC.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
+       // pinpointC.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
         //pinpoint
-        configurePinpoint();
+       //configurePinpoint();
         int xOffset = 10;
         int yOffset = 10;
-        System.out.println(inchesToTicks(141.5));
-        System.out.println(inchesToTicks(141.5));
-
-        // Retrieve the IMU from the hardware map
 
         IMU imu = hardwareMap.get(IMU.class, "imu");
         // Adjust the orientation parameters to match your robot
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP));
+                RevHubOrientationOnRobot.LogoFacingDirection.UP,
+                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));
         // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
         imu.initialize(parameters);
+
 
         waitForStart();
 
@@ -105,7 +82,7 @@ public class gm0code extends LinearOpMode {
             // it can be freely changed based on preference.
             // The equivalent button is start on Xbox-style controllers.
             if (gamepad1.x) {
-                imu.resetYaw();
+               imu.resetYaw();
             }
 
             double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
@@ -161,8 +138,8 @@ public class gm0code extends LinearOpMode {
             // |   this tests if modules work
             // V
             if(gamepad1.circle){
-                turretServo1.setPower(0.2);
-                turretServo2.setPower(0.2);
+                //turretServo1.setPower(0.2);
+                //                                                    turretServo2.setPower(0.2);
                 flyWheel.setPower(-0.67);
                 intake.setPower(1.0);
                 transfer.setPower(-1.0);
@@ -180,10 +157,19 @@ public class gm0code extends LinearOpMode {
                 //hood.setPosition(-0.2);
             }
 
+            if(gamepad1.right_trigger > 0.5){
+                flyWheel.setPower(-0.67);
+                intake.setPower(1.0);
+                transfer.setPower(-1.0);
+            }
+
             // This will reset the pinpoint
+            /*
             if(gamepad2.square){
                 pinpointC.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0));
             }
+
+
 
             //forward deadwheel
             //strafe deadwheel
@@ -198,6 +184,8 @@ public class gm0code extends LinearOpMode {
             telemetry.addData("Y position pinpoint", pinpointC.getEncoderY());
 
             telemetry.update();
+
+             */
         }
 
 
@@ -230,11 +218,16 @@ public class gm0code extends LinearOpMode {
 
     //~/Library/Android/sdk/platform-tools/adb connect 192.168.43.1:5555
 
+    /*
     public void configurePinpoint(){
         pinpointC.setOffsets(xOffset, yOffset, DistanceUnit.MM);
         pinpointC.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpointC.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpointC.resetPosAndIMU();
     }
+
+     */
+
+
 
 }
